@@ -1,0 +1,166 @@
+/*
+ * Copyright (C) 2025 The Gravitee team (http://gravitee.io)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+@use '../../overrides' as overrides;
+@use '../../../scss/token-utils' as token-utils;
+
+$token-mapping: overrides.tokens();
+
+.container {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 16px;
+  background-color: #fff;
+  gap: 16px;
+
+  &__editor-preview {
+    display: flex;
+    height: clamp(320px, 55vh, 720px);
+    min-height: 0;
+    flex: 0 0 auto;
+  }
+
+  &__inner-border {
+    position: relative;
+    overflow: auto;
+    width: calc(50% - 6.5px);
+    padding: 16px;
+    border: 1px solid token-utils.slot(container-outline-color, $token-mapping);
+    border-radius: 4px;
+    contain: layout style;
+  }
+
+  &__form-status {
+    flex: 0 0 auto;
+  }
+
+  .hr {
+    width: 1px;
+    border: none;
+    margin: 0 12px;
+    background-color: token-utils.slot(container-outline-color, $token-mapping);
+  }
+}
+
+.form-status {
+  padding: 12px;
+  border: 1px solid token-utils.slot(container-outline-color, $token-mapping);
+  border-radius: 4px;
+  background-color: #f9f9f9;
+  font-size: 0.875rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  &__label {
+    font-weight: 500;
+  }
+
+  &__badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+
+    &--valid {
+      background-color: #4caf50;
+      color: white;
+    }
+
+    &--invalid {
+      background-color: #d32f2f;
+      color: white;
+    }
+  }
+
+  &__count {
+    margin-bottom: 8px;
+    color: #666;
+  }
+
+  &__errors {
+    margin-top: 8px;
+  }
+
+  &__errors-title {
+    margin-bottom: 4px;
+    color: #d32f2f;
+    font-weight: 500;
+  }
+
+  &__errors-list {
+    padding-left: 20px;
+    margin: 0;
+  }
+
+  &__error-item {
+    margin-bottom: 4px;
+  }
+
+  &__error-key {
+    font-weight: 500;
+  }
+
+  &__error-codes {
+    color: #666;
+  }
+
+  &__values {
+    padding: 8px 0 0;
+    border-top: 1px solid token-utils.slot(container-outline-color, $token-mapping);
+    margin-top: 12px;
+  }
+
+  &__values-summary {
+    color: #333;
+    cursor: pointer;
+    font-weight: 500;
+    list-style: none;
+  }
+
+  &__values-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  &__values-summary::before {
+    content: '> ';
+  }
+
+  &__values[open] > &__values-summary::before {
+    content: 'v ';
+  }
+
+  &__values-list {
+    padding-left: 20px;
+    margin: 8px 0 0;
+  }
+
+  &__value-item {
+    margin-bottom: 4px;
+  }
+
+  &__value-key {
+    font-weight: 500;
+  }
+
+  &__value-text {
+    color: #666;
+  }
+}
