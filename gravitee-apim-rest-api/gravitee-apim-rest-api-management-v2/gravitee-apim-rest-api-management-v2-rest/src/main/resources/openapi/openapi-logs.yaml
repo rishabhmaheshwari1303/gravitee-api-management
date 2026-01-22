@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: Gravitee.io APIM - Management API - Logs
+  description: |
+    This API allows to query logs data from the Gravitee.io APIM.
+
+    The API provides access to:
+    - **API Logs**: Detailed records of API connections at environment level.
+
+  contact:
+    name: DevX team
+    email: team-gko@graviteesource.com
+    url: https://www.gravitee.io/
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.0
+
+servers:
+  - url: "/management/v2"
+    description: APIM Management API v2 - Default base URL
+
+paths:
+  /environments/{envId}/logs/search:
+    post:
+      operationId: searchApiLogs
+      summary: Search API logs
+      description: |
+        Retrieve API logs across the environment.
+        Current implementation supports searching for v4 Proxy APIs logs.
+      tags:
+        - logs
+      parameters:
+        - $ref: "./openapi-analytics.yaml#/components/parameters/EnvId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchLogsRequest"
+      responses:
+        "200":
+          description: List of connection logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchLogsResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi-analytics.yaml#/components/schemas/Error"
+
+components:
+  schemas:
+    SearchLogsRequest:
+      type: object
+      required:
+        - timeRange
+      properties:
+        timeRange:
+          $ref: "./openapi-analytics.yaml#/components/schemas/TimeRange"
+        filters:
+          type: array
+          items:
+            $ref: "./openapi-analytics.yaml#/components/schemas/Filter"
+          description: Top-level filters
+        page:
+          description: The page number for pagination.
+          type: integer
+          default: 1
+          minimum: 1
+        perPage:
+          description: The number of items per page for pagination.
+          type: integer
+          default: 10
+          minimum: 1
+          maximum: 100
+
+    SearchLogsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "./openapi-apis.yaml#/components/schemas/ApiLog"
+        pagination:
+          $ref: "./openapi-apis.yaml#/components/schemas/Pagination"
+        links:
+          $ref: "./openapi-apis.yaml#/components/schemas/Links"
