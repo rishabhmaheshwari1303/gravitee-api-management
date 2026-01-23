@@ -57,6 +57,27 @@ class ConnectionLogsCrudServiceImpl implements ConnectionLogsCrudService {
     }
 
     @Override
+    public SearchLogsResponse<BaseConnectionLog> searchConnectionLogs(
+        ExecutionContext executionContext,
+        SearchLogsFilters logsFilters,
+        Pageable pageable,
+        List<DefinitionVersion> definitionVersions
+    ) {
+        try {
+            var response = getConnectionLogsResponse(
+                executionContext,
+                mapToConnectionLogQueryFilterBuilder(logsFilters).build(),
+                pageable,
+                definitionVersions
+            );
+            return mapToConnectionResponse(response);
+        } catch (AnalyticsException e) {
+            log.error("An error occurs while trying to search connection logs", e);
+            throw new TechnicalManagementException("Error while searching connection logs", e);
+        }
+    }
+
+    @Override
     public SearchLogsResponse<BaseConnectionLog> searchApiConnectionLogs(
         ExecutionContext executionContext,
         String apiId,
