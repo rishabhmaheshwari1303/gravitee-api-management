@@ -18,7 +18,7 @@ import * as yaml from 'js-yaml';
 import { dereference, validate } from '@scalar/openapi-parser';
 import { isEmpty, snakeCase } from 'lodash';
 
-import { MCPTool, MCPToolDefinition, MCPToolGatewayMapping } from '../../../../../entities/entrypoint/mcp';
+import { MCPTool, MCPToolAnnotations, MCPToolDefinition, MCPToolGatewayMapping } from '../../../../../entities/entrypoint/mcp';
 
 type OpenAPIObject = OpenAPIV3.Document | OpenAPIV3_1.Document;
 type OperationObject = OpenAPIV3.OperationObject | OpenAPIV3_1.OperationObject;
@@ -26,6 +26,8 @@ type ParameterObject = OpenAPIV3.ParameterObject | OpenAPIV3_1.ParameterObject;
 type RequestBodyObject = OpenAPIV3.RequestBodyObject | OpenAPIV3_1.RequestBodyObject;
 type SchemaObject = OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject;
 type ReferenceObject = OpenAPIV3.ReferenceObject | OpenAPIV3_1.ReferenceObject;
+type ResponsesObject = OpenAPIV3.ResponsesObject | OpenAPIV3_1.ResponsesObject;
+type ResponseObject = OpenAPIV3.ResponseObject | OpenAPIV3_1.ResponseObject;
 
 type JsonSchema = {
   type: 'object';
@@ -148,6 +150,46 @@ function extractBodySchema(requestBody?: RequestBodyObject | ReferenceObject): S
   return jsonSchema;
 }
 
+function extractOutputSchema(responses?: ResponsesObject): SchemaObject | null {
+  if (!responses) return null;
+
+  // Check 2xx status codes in order of preference (most common success codes with body)
+  const successStatusCodes = ['200', '201', '202'];
+
+  for (const statusCode of successStatusCodes) {
+    const response = responses[statusCode] as ResponseObject | undefined;
+    if (!response) continue;
+
+    const jsonSchema = response.content?.['application/json']?.schema as SchemaObject | undefined;
+    if (jsonSchema) {
+      return jsonSchema;
+    }
+  }
+
+  return null;
+}
+
+function extractAnnotations(operation: OperationObject): MCPToolAnnotations | null {
+  const op = operation as Record<string, unknown>;
+  const annotations: MCPToolAnnotations = {};
+
+  const annotationMapping: Partial<Record<keyof MCPToolAnnotations, { key: string; type: 'string' | 'boolean' }>> = {
+    title: { key: 'x-mcp-title', type: 'string' },
+    readOnlyHint: { key: 'x-mcp-readOnlyHint', type: 'boolean' },
+    destructiveHint: { key: 'x-mcp-destructiveHint', type: 'boolean' },
+    idempotentHint: { key: 'x-mcp-idempotentHint', type: 'boolean' },
+    openWorldHint: { key: 'x-mcp-openWorldHint', type: 'boolean' },
+  };
+
+  for (const [prop, { key, type }] of Object.entries(annotationMapping)) {
+    if (typeof op[key] === type) {
+      (annotations as any)[prop] = op[key];
+    }
+  }
+
+  return Object.keys(annotations).length > 0 ? annotations : null;
+}
+
 async function convertOpenApiToMcpTools(specString: string): Promise<OpenApiToMcpToolsResult> {
   let parsedSpec: OpenAPIObject;
 
@@ -203,6 +245,8 @@ async function convertOpenApiToMcpTools(specString: string): Promise<OpenApiToMc
       const description = op.summary || op.description || `API for ${method.toUpperCase()} ${path}`;
       const paramSchema = extractParameterSchema(op.parameters || []);
       const bodySchema = extractBodySchema(op.requestBody);
+      const outputSchema = extractOutputSchema(op.responses);
+      const annotations = extractAnnotations(op);
 
       const mergedParameters: JsonSchema = {
         type: 'object',
@@ -219,6 +263,8 @@ async function convertOpenApiToMcpTools(specString: string): Promise<OpenApiToMc
         name: toolName,
         description,
         inputSchema: mergedParameters,
+        ...(outputSchema ? { outputSchema } : {}),
+        ...(annotations ? { annotations } : {}),
       };
 
       const gatewayMapping: MCPToolGatewayMapping = generateGatewayMapping(op, method, path, paramSchema);

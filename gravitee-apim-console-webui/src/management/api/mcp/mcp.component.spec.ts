@@ -287,6 +287,20 @@ describe('McpComponent', () => {
                       required: ['id'],
                       type: 'object',
                     },
+                    outputSchema: {
+                      properties: {
+                        email: {
+                          type: 'string',
+                        },
+                        id: {
+                          type: 'string',
+                        },
+                        username: {
+                          type: 'string',
+                        },
+                      },
+                      type: 'object',
+                    },
                     name: 'getUser',
                   },
                 },
