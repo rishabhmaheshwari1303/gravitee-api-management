@@ -110,6 +110,9 @@ public class ApiValidationServiceImplTest {
     @Mock
     private FlowValidationDomainService flowValidationDomainService;
 
+    @Mock
+    private io.gravitee.apim.core.api_product.domain_service.ValidateApiProductService validateApiProductService;
+
     @Before
     public void setUp() throws Exception {
         apiValidationService = new ApiValidationServiceImpl(
@@ -123,7 +126,8 @@ public class ApiValidationServiceImplTest {
             planSearchService,
             planValidationService,
             apiServicePluginService,
-            flowValidationDomainService
+            flowValidationDomainService,
+            validateApiProductService
         );
     }
 

@@ -21,6 +21,7 @@ import static io.gravitee.rest.api.model.api.ApiLifecycleState.DEPRECATED;
 import static io.gravitee.rest.api.model.api.ApiLifecycleState.UNPUBLISHED;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
+import io.gravitee.apim.core.api_product.domain_service.ValidateApiProductService;
 import io.gravitee.apim.core.flow.domain_service.FlowValidationDomainService;
 import io.gravitee.definition.model.DefinitionVersion;
 import io.gravitee.definition.model.v4.ApiType;
@@ -80,6 +81,7 @@ public class ApiValidationServiceImpl extends TransactionalService implements Ap
     private final PlanValidationService planValidationService;
     private final ApiServicePluginService apiServicePluginService;
     private final FlowValidationDomainService flowValidationDomainService;
+    private final ValidateApiProductService validateApiProductService;
 
     public ApiValidationServiceImpl(
         final TagsValidationService tagsValidationService,
@@ -92,7 +94,8 @@ public class ApiValidationServiceImpl extends TransactionalService implements Ap
         final PlanSearchService planSearchService,
         final PlanValidationService planValidationService,
         ApiServicePluginService apiServicePluginService,
-        FlowValidationDomainService flowValidationDomainService
+        FlowValidationDomainService flowValidationDomainService,
+        ValidateApiProductService validateApiProductService
     ) {
         this.tagsValidationService = tagsValidationService;
         this.groupValidationService = groupValidationService;
@@ -105,6 +108,7 @@ public class ApiValidationServiceImpl extends TransactionalService implements Ap
         this.planValidationService = planValidationService;
         this.apiServicePluginService = apiServicePluginService;
         this.flowValidationDomainService = flowValidationDomainService;
+        this.validateApiProductService = validateApiProductService;
     }
 
     @Override
@@ -163,6 +167,17 @@ public class ApiValidationServiceImpl extends TransactionalService implements Ap
         this.validateDefinitionVersion(existingApiEntity.getDefinitionVersion(), updateApiEntity.getDefinitionVersion());
         // Validate API Type
         this.validateApiType(existingApiEntity.getType(), updateApiEntity.getType());
+        // Validate allowInApiProduct change (V4 Proxy only): cannot change if API is in an API Product
+        if (
+            existingApiEntity.getDefinitionVersion() == DefinitionVersion.V4 &&
+            existingApiEntity.getType() == ApiType.PROXY
+        ) {
+            validateApiProductService.validateAllowInProductChange(
+                existingApiEntity.getId(),
+                existingApiEntity.getAllowInApiProduct(),
+                updateApiEntity.getAllowInApiProduct()
+            );
+        }
         // Validate and clean lifecycle state
         updateApiEntity.setLifecycleState(this.validateAndSanitizeLifecycleState(existingApiEntity, updateApiEntity));
         // Validate and clean tags

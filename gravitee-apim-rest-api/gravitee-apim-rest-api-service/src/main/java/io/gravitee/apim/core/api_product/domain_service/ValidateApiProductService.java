@@ -21,13 +21,16 @@ import io.gravitee.apim.core.api.model.ApiFieldFilter;
 import io.gravitee.apim.core.api.model.ApiSearchCriteria;
 import io.gravitee.apim.core.api_product.exception.ApisNotLinkableException;
 import io.gravitee.apim.core.api_product.model.ApiProduct;
+import io.gravitee.apim.core.api_product.query_service.ApiProductQueryService;
 import io.gravitee.apim.core.api.query_service.ApiQueryService;
+import io.gravitee.apim.core.exception.ValidationDomainException;
 import io.gravitee.apim.core.utils.StringUtils;
 import io.gravitee.definition.model.DefinitionVersion;
 import io.gravitee.definition.model.v4.ApiType;
 import io.gravitee.rest.api.service.exceptions.InvalidDataException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +40,7 @@ import lombok.RequiredArgsConstructor;
 public class ValidateApiProductService {
 
     private final ApiQueryService apiQueryService;
+    private final ApiProductQueryService apiProductQueryService;
 
     public void validate(ApiProduct apiProduct) {
         if (StringUtils.isEmpty(apiProduct.getName())) {
@@ -94,5 +98,30 @@ public class ValidateApiProductService {
         }
         var def = api.getApiDefinitionValue();
         return def instanceof io.gravitee.definition.model.v4.Api v4Def && v4Def.isAllowInApiProduct();
+    }
+
+    /**
+     * Validates that {@code allowInApiProduct} is not being changed when the API is already part of an API Product.
+     * Call this before updating an API (V4 Proxy only).
+     *
+     * @param apiId                  the API id
+     * @param currentAllowInApiProduct the current value (from existing entity)
+     * @param updateAllowInApiProduct  the new value (from update payload); null means no change intended
+     * @throws ValidationDomainException if the API is in an API Product and the value would change
+     */
+    public void validateAllowInProductChange(String apiId, Boolean currentAllowInApiProduct, Boolean updateAllowInApiProduct) {
+        if (updateAllowInApiProduct == null) {
+            return;
+        }
+        if (!apiProductQueryService.existsByApiId(apiId)) {
+            return;
+        }
+        if (Objects.equals(updateAllowInApiProduct, currentAllowInApiProduct)) {
+            return;
+        }
+        throw new ValidationDomainException(
+            "Cannot change 'allowInApiProduct' because this API is already part of an API Product. " +
+                "Remove the API from all API Products before changing this setting."
+        );
     }
 }

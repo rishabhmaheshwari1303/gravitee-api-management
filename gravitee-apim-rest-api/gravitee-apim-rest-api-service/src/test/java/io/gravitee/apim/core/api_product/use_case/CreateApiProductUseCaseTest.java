@@ -48,7 +48,10 @@ class CreateApiProductUseCaseTest extends AbstractUseCaseTest {
     private final ApiProductCrudServiceInMemory apiProductCrudService = new ApiProductCrudServiceInMemory();
     private final ApiProductQueryServiceInMemory apiProductQueryService = new ApiProductQueryServiceInMemory();
     private final ApiQueryServiceInMemory apiQueryService = new ApiQueryServiceInMemory();
-    private final ValidateApiProductService validateApiProductService = new ValidateApiProductService(apiQueryService);
+    private final ValidateApiProductService validateApiProductService = new ValidateApiProductService(
+        apiQueryService,
+        apiProductQueryService
+    );
     private final MembershipCrudServiceInMemory membershipCrudService = new MembershipCrudServiceInMemory();
     private final MembershipQueryServiceInMemory membershipQueryService = new MembershipQueryServiceInMemory();
     private final RoleQueryServiceInMemory roleQueryService = new RoleQueryServiceInMemory();

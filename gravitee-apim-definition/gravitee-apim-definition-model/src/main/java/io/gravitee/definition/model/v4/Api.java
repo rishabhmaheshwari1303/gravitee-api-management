@@ -90,8 +90,9 @@ public class Api extends AbstractApi {
 
     /**
      * Indicates whether this API is allowed to be used in API Products.
+     * Defaults to false; the 9-arg constructor does not set it so setters preserve values when mapping.
      */
-    private boolean allowInApiProduct;
+    private boolean allowInApiProduct = false;
 
     public Api(Api other) {
         super(other.id, other.name, other.type, other.apiVersion, other.definitionVersion, other.tags, other.properties, other.resources);
@@ -109,7 +110,8 @@ public class Api extends AbstractApi {
 
     /**
      * Backward-compatible constructor kept for callers that don't know about {@code allowInApiProduct}.
-     * Defaults {@code allowInApiProduct} to {@code false}.
+     * {@code allowInApiProduct} is left at its default (false); callers must use the setter if needed
+     * to avoid overwriting a previously set value (e.g. when mapping/copying).
      */
     public Api(
         List<@NotNull Listener> listeners,
@@ -131,7 +133,6 @@ public class Api extends AbstractApi {
         this.flows = flows;
         this.responseTemplates = responseTemplates;
         this.services = services;
-        this.allowInApiProduct = false;
     }
 
     public Plan getPlan(final String plan) {
