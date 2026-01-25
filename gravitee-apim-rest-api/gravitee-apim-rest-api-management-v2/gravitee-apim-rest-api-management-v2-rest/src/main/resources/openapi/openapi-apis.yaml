@@ -4020,6 +4020,9 @@ components:
                   type: array
                   items:
                     type: string
+                allowInApiProduct:
+                  type: boolean
+                  description: Filter by allowInApiProduct (V4 Proxy APIs only). When true, returns only APIs that can be added to API Products.
         ApiType:
             type: string
             description: API's type.
