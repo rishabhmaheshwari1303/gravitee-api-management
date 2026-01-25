@@ -31,6 +31,7 @@ import io.gravitee.apim.core.api.use_case.MigrateApiUseCase;
 import io.gravitee.apim.core.api.use_case.RollbackApiUseCase;
 import io.gravitee.apim.core.api.use_case.UpdateFederatedApiUseCase;
 import io.gravitee.apim.core.api.use_case.UpdateNativeApiUseCase;
+import io.gravitee.apim.core.api_product.use_case.GetApiProductsByApiIdUseCase;
 import io.gravitee.apim.core.audit.model.AuditActor;
 import io.gravitee.apim.core.audit.model.AuditInfo;
 import io.gravitee.apim.core.audit.model.Excludable;
@@ -186,6 +187,9 @@ public class ApiResource extends AbstractResource {
 
     @Context
     private ResourceContext resourceContext;
+
+    @Inject
+    GetApiProductsByApiIdUseCase getApiProductsByApiIdUseCase;
 
     @Inject
     private ParameterService parameterService;
@@ -392,6 +396,23 @@ public class ApiResource extends AbstractResource {
 
     private ApiEntity updateHttpApiV4(GenericApiEntity currentEntity, UpdateApiV4 updateApiV4) {
         UpdateApiEntity apiToUpdate = ApiMapper.INSTANCE.map(updateApiV4, currentEntity.getId());
+        // Validate that allowInApiProduct cannot be changed if API is already in an API Product
+        if (apiToUpdate.getAllowInApiProduct() != null) {
+            var executionContext = GraviteeContext.getExecutionContext();
+            var input = GetApiProductsByApiIdUseCase.Input.of(currentEntity.getId(), executionContext.getOrganizationId());
+            var output = getApiProductsByApiIdUseCase.execute(input);
+
+            if (!output.apiProducts().isEmpty()) {
+                // API is already in an API Product, prevent changing allowInApiProduct
+                Boolean currentAllowInApiProduct = ((ApiEntity) currentEntity).getAllowInApiProduct();
+                if (!Objects.equals(apiToUpdate.getAllowInApiProduct(), currentAllowInApiProduct)) {
+                    throw new BadRequestException(
+                        "Cannot change 'allowInApiProduct' because this API is already part of an API Product. " +
+                            "Remove the API from all API Products before changing this setting."
+                    );
+                }
+            }
+        }
         // Force listeners if user is not the primary_owner or an administrator
         if (
             !hasPermission(

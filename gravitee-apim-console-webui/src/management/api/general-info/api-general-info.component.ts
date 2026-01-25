@@ -133,10 +133,23 @@ export class ApiGeneralInfoComponent implements OnInit, OnDestroy {
           this.apiId = params.apiId;
           return combineLatest([this.apiService.get(this.apiId), this.categoryService.list()]);
         }),
-        switchMap(([api, categories]) =>
-          combineLatest([isImgUrl(api._links['pictureUrl']), isImgUrl(api._links['backgroundUrl'])]).pipe(
+        switchMap(([api, categories]) => {
+          const isV4HttpProxy = api.definitionVersion === 'V4' && (api as ApiV4).type === 'PROXY';
+          // Fetch API Products if this is a V4 Proxy API
+          const apiProducts$ = isV4HttpProxy
+            ? this.apiService.getApiProductsForApi(this.apiId).pipe(
+                map((response) => response.data?.length > 0),
+                catchError(() => of(false)), // If endpoint fails, default to false
+              )
+            : of(false);
+
+          return combineLatest([
+            isImgUrl(api._links['pictureUrl']),
+            isImgUrl(api._links['backgroundUrl']),
+            apiProducts$,
+          ]).pipe(
             map(
-              ([hasPictureImg, hasBackgroundImg]) =>
+              ([hasPictureImg, hasBackgroundImg, isInProduct]) =>
                 // FIXME:create type ApiVM?
                 [
                   {
@@ -148,11 +161,12 @@ export class ApiGeneralInfoComponent implements OnInit, OnDestroy {
                     },
                   },
                   categories,
+                  isInProduct,
                 ] as const,
             ),
-          ),
-        ),
-        tap(([api, categories]) => {
+          );
+        }),
+        tap(([api, categories, isInProduct]) => {
           this.isKubernetesOrigin = api.originContext?.origin === 'KUBERNETES';
 
           if (api.definitionVersion === 'V4') {
@@ -167,8 +181,7 @@ export class ApiGeneralInfoComponent implements OnInit, OnDestroy {
 
           this.api = api;
 
-          const productIds = (api as { productIds?: string[] }).productIds;
-          this.isInApiProduct = Array.isArray(productIds) && productIds.length > 0;
+          this.isInApiProduct = isInProduct;
 
           this.apiCategories = categories;
           this.apiOwner = api.primaryOwner.displayName;

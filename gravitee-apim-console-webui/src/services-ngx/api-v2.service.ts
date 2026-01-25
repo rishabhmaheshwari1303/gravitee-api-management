@@ -252,4 +252,10 @@ export class ApiV2Service {
       },
     );
   }
+
+  getApiProductsForApi(apiId: string): Observable<{ data: Array<{ id: string; [key: string]: unknown }> }> {
+    return this.http.get<{ data: Array<{ id: string; [key: string]: unknown }> }>(
+      `${this.constants.env.v2BaseURL}/apis/${apiId}/api-products`,
+    );
+  }
 }
