@@ -27,8 +27,7 @@ public class ApisNotLinkableExceptionMapper implements ExceptionMapper<ApisNotLi
 
     @Override
     public Response toResponse(ApisNotLinkableException exception) {
-        return Response
-            .status(Response.Status.BAD_REQUEST)
+        return Response.status(Response.Status.BAD_REQUEST)
             .type(MediaType.APPLICATION_JSON_TYPE)
             .entity(
                 new Error()

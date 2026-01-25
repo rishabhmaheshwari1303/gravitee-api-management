@@ -35,8 +35,7 @@ public class ApisNotLinkableException extends ValidationDomainException {
 
     public ApisNotLinkableException(Set<String> apiIds) {
         super(
-            "The following APIs cannot be added to an API Product because 'allowInApiProduct' is disabled: " +
-            String.join(", ", apiIds),
+            "The following APIs cannot be added to an API Product because 'allowInApiProduct' is disabled: " + String.join(", ", apiIds),
             Map.of(PARAM_INVALID_API_IDS, apiIds.stream().sorted().collect(Collectors.joining(",")))
         );
         this.invalidApiIds = Set.copyOf(apiIds);

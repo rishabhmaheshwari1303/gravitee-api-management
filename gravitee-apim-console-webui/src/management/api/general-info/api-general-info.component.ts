@@ -143,11 +143,7 @@ export class ApiGeneralInfoComponent implements OnInit, OnDestroy {
               )
             : of(false);
 
-          return combineLatest([
-            isImgUrl(api._links['pictureUrl']),
-            isImgUrl(api._links['backgroundUrl']),
-            apiProducts$,
-          ]).pipe(
+          return combineLatest([isImgUrl(api._links['pictureUrl']), isImgUrl(api._links['backgroundUrl']), apiProducts$]).pipe(
             map(
               ([hasPictureImg, hasBackgroundImg, isInProduct]) =>
                 // FIXME:create type ApiVM?

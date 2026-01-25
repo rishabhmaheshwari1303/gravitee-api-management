@@ -19,10 +19,10 @@ import io.gravitee.apim.core.DomainService;
 import io.gravitee.apim.core.api.model.Api;
 import io.gravitee.apim.core.api.model.ApiFieldFilter;
 import io.gravitee.apim.core.api.model.ApiSearchCriteria;
+import io.gravitee.apim.core.api.query_service.ApiQueryService;
 import io.gravitee.apim.core.api_product.exception.ApisNotLinkableException;
 import io.gravitee.apim.core.api_product.model.ApiProduct;
 import io.gravitee.apim.core.api_product.query_service.ApiProductQueryService;
-import io.gravitee.apim.core.api.query_service.ApiQueryService;
 import io.gravitee.apim.core.exception.ValidationDomainException;
 import io.gravitee.apim.core.utils.StringUtils;
 import io.gravitee.definition.model.DefinitionVersion;
@@ -64,11 +64,7 @@ public class ValidateApiProductService {
             return;
         }
 
-        var criteria = ApiSearchCriteria
-            .builder()
-            .ids(new ArrayList<>(apiIds))
-            .environmentId(environmentId)
-            .build();
+        var criteria = ApiSearchCriteria.builder().ids(new ArrayList<>(apiIds)).environmentId(environmentId).build();
         var fieldFilter = ApiFieldFilter.builder().definitionExcluded(false).pictureExcluded(true).build();
 
         List<Api> foundApis = apiQueryService.search(criteria, null, fieldFilter).collect(Collectors.toList());

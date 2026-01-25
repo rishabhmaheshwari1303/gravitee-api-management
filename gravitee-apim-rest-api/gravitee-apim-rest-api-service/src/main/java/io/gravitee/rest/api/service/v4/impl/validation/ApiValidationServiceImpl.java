@@ -168,10 +168,7 @@ public class ApiValidationServiceImpl extends TransactionalService implements Ap
         // Validate API Type
         this.validateApiType(existingApiEntity.getType(), updateApiEntity.getType());
         // Validate allowInApiProduct change (V4 Proxy only): cannot change if API is in an API Product
-        if (
-            existingApiEntity.getDefinitionVersion() == DefinitionVersion.V4 &&
-            existingApiEntity.getType() == ApiType.PROXY
-        ) {
+        if (existingApiEntity.getDefinitionVersion() == DefinitionVersion.V4 && existingApiEntity.getType() == ApiType.PROXY) {
             validateApiProductService.validateAllowInProductChange(
                 existingApiEntity.getId(),
                 existingApiEntity.getAllowInApiProduct(),

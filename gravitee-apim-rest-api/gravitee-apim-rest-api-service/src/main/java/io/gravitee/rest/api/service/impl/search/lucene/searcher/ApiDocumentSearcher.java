@@ -210,11 +210,7 @@ public class ApiDocumentSearcher extends AbstractDocumentSearcher {
             );
             buildWildcardQuery(executionContext, query, baseFilterQuery).ifPresent(q -> apiQuery.add(q, BooleanClause.Occur.SHOULD));
             buildIdsQuery(executionContext, query).ifPresent(q -> apiQuery.add(q, BooleanClause.Occur.SHOULD));
-            if (
-                isBlank(query.getQuery()) &&
-                baseFilterQuery.isPresent() &&
-                (query.getIds() == null || query.getIds().isEmpty())
-            ) {
+            if (isBlank(query.getQuery()) && baseFilterQuery.isPresent() && (query.getIds() == null || query.getIds().isEmpty())) {
                 apiQuery.add(buildApiQuery(executionContext, baseFilterQuery).build(), BooleanClause.Occur.MUST);
             }
         } catch (ParseException pe) {
