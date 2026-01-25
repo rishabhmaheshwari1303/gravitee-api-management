@@ -15,6 +15,7 @@
  */
 package io.gravitee.rest.api.management.v2.rest.resource.api_product;
 
+import io.gravitee.apim.core.api_product.domain_service.ValidateApiProductService;
 import io.gravitee.apim.core.api_product.model.ApiProduct;
 import io.gravitee.apim.core.api_product.model.CreateApiProduct;
 import io.gravitee.apim.core.api_product.use_case.CreateApiProductUseCase;
@@ -48,6 +49,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -65,6 +67,9 @@ public class ApiProductsResource extends AbstractResource {
 
     @Inject
     private GetApiProductsUseCase getApiProductsUseCase;
+
+    @Inject
+    private ValidateApiProductService validateApiProductService;
 
     @Path("{apiProductId}")
     public ApiProductResource getApiProductResource() {
@@ -109,6 +114,13 @@ public class ApiProductsResource extends AbstractResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Permissions({ @Permission(value = RolePermission.ENVIRONMENT_API_PRODUCT, acls = { RolePermissionAction.CREATE }) })
     public Response createApiProduct(@Valid @NotNull final CreateApiProduct createApiProduct) throws TechnicalException {
+        var executionContext = GraviteeContext.getExecutionContext();
+        var apiIds = createApiProduct.getApiIds() != null
+            ? createApiProduct.getApiIds().stream().collect(Collectors.toSet())
+            : Set.<String>of();
+
+        validateApiProductService.validateApisAreLinkable(executionContext.getEnvironmentId(), apiIds);
+
         AuditInfo audit = getAuditInfo();
         var input = new CreateApiProductUseCase.Input(createApiProduct, audit);
         log.debug("Creating API Product [{}]", createApiProduct.getName());

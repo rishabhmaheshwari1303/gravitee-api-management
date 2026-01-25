@@ -24,6 +24,7 @@ import io.gravitee.rest.api.management.v2.rest.exceptionMapper.PreconditionFaile
 import io.gravitee.rest.api.management.v2.rest.exceptionMapper.ThrowableMapper;
 import io.gravitee.rest.api.management.v2.rest.exceptionMapper.UnrecognizedPropertyExceptionMapper;
 import io.gravitee.rest.api.management.v2.rest.exceptionMapper.ValidationExceptionMapper;
+import io.gravitee.rest.api.management.v2.rest.exceptionMapper.domain.ApisNotLinkableExceptionMapper;
 import io.gravitee.rest.api.management.v2.rest.exceptionMapper.domain.ConflictDomainExceptionMapper;
 import io.gravitee.rest.api.management.v2.rest.exceptionMapper.domain.NotAllowedDomainExceptionMapper;
 import io.gravitee.rest.api.management.v2.rest.exceptionMapper.domain.NotFoundDomainExceptionMapper;
@@ -104,6 +105,7 @@ public class GraviteeManagementV2Application extends ResourceConfig {
         register(JsonMappingExceptionMapper.class);
 
         register(ValidationDomainExceptionMapper.class);
+        register(ApisNotLinkableExceptionMapper.class);
         register(TechnicalDomainExceptionMapper.class);
         register(NotAllowedDomainExceptionMapper.class);
         register(NotFoundDomainExceptionMapper.class);

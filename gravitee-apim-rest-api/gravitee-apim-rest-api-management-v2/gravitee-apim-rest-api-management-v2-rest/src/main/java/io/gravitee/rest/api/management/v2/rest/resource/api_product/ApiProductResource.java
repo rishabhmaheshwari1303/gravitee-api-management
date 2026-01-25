@@ -15,6 +15,7 @@
  */
 package io.gravitee.rest.api.management.v2.rest.resource.api_product;
 
+import io.gravitee.apim.core.api_product.domain_service.ValidateApiProductService;
 import io.gravitee.apim.core.api_product.model.UpdateApiProduct;
 import io.gravitee.apim.core.api_product.use_case.DeleteApiFromApiProductUseCase;
 import io.gravitee.apim.core.api_product.use_case.DeleteApiProductUseCase;
@@ -56,6 +57,9 @@ public class ApiProductResource extends AbstractResource {
     @Inject
     private DeleteApiFromApiProductUseCase deleteApiFromApiProductUseCase;
 
+    @Inject
+    private ValidateApiProductService validateApiProductService;
+
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Permissions({ @Permission(value = RolePermission.API_PRODUCT_DEFINITION, acls = { RolePermissionAction.READ }) })
@@ -89,6 +93,11 @@ public class ApiProductResource extends AbstractResource {
         @PathParam("apiProductId") String apiProductId,
         @Valid @NotNull UpdateApiProduct updateApiProduct
     ) {
+        var executionContext = GraviteeContext.getExecutionContext();
+        if (updateApiProduct.getApiIds() != null && !updateApiProduct.getApiIds().isEmpty()) {
+            validateApiProductService.validateApisAreLinkable(executionContext.getEnvironmentId(), updateApiProduct.getApiIds());
+        }
+
         AuditInfo audit = getAuditInfo();
         var input = new UpdateApiProductUseCase.Input(apiProductId, updateApiProduct, audit);
         log.debug("Update API Product by id: {}", apiProductId);
