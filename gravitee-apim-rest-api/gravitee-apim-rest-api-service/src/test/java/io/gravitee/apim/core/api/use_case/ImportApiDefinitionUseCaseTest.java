@@ -33,6 +33,7 @@ import fixtures.core.model.PlanWithFlowsFixtures;
 import fixtures.definition.ApiDefinitionFixtures;
 import initializers.ImportDefinitionCreateDomainServiceTestInitializer;
 import inmemory.ApiCrudServiceInMemory;
+import inmemory.ApiProductQueryServiceInMemory;
 import inmemory.InMemoryAlternative;
 import io.gravitee.apim.core.api.exception.ApiImportedWithErrorException;
 import io.gravitee.apim.core.api.model.Api;
@@ -114,6 +115,7 @@ class ImportApiDefinitionUseCaseTest {
     private static final Set<String> TAGS = Set.of("tag");
 
     ApiCrudServiceInMemory apiCrudService = new ApiCrudServiceInMemory();
+    ApiProductQueryServiceInMemory apiProductQueryService = new ApiProductQueryServiceInMemory();
 
     ImportApiDefinitionUseCase useCase;
     ImportDefinitionCreateDomainServiceTestInitializer importDefinitionCreateDomainServiceTestInitializer;
@@ -134,7 +136,11 @@ class ImportApiDefinitionUseCaseTest {
     void setUp() {
         importDefinitionCreateDomainServiceTestInitializer = new ImportDefinitionCreateDomainServiceTestInitializer(apiCrudService);
 
-        useCase = new ImportApiDefinitionUseCase(apiCrudService, importDefinitionCreateDomainServiceTestInitializer.initialize());
+        useCase = new ImportApiDefinitionUseCase(
+            apiCrudService,
+            importDefinitionCreateDomainServiceTestInitializer.initialize(),
+            apiProductQueryService
+        );
 
         importDefinitionCreateDomainServiceTestInitializer.parametersQueryService.initWith(
             List.of(
@@ -159,6 +165,7 @@ class ImportApiDefinitionUseCaseTest {
     void tearDown() {
         Stream.of(
             apiCrudService,
+            apiProductQueryService,
             importDefinitionCreateDomainServiceTestInitializer.auditCrudService,
             importDefinitionCreateDomainServiceTestInitializer.flowCrudService,
             importDefinitionCreateDomainServiceTestInitializer.groupQueryService,
