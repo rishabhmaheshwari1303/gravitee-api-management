@@ -22,6 +22,7 @@ import { isEqual } from 'lodash';
 import { Constants } from '../entities/Constants';
 import {
   Api,
+  ApiProductsResponse,
   ApiSearchQuery,
   ApiSortByParam,
   ApisResponse,
@@ -253,9 +254,7 @@ export class ApiV2Service {
     );
   }
 
-  getApiProductsForApi(apiId: string): Observable<{ data: Array<{ id: string; [key: string]: unknown }> }> {
-    return this.http.get<{ data: Array<{ id: string; [key: string]: unknown }> }>(
-      `${this.constants.env.v2BaseURL}/apis/${apiId}/api-products`,
-    );
+  getApiProductsForApi(apiId: string): Observable<ApiProductsResponse> {
+    return this.http.get<ApiProductsResponse>(`${this.constants.env.v2BaseURL}/apis/${apiId}/api-products`);
   }
 }
