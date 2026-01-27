@@ -697,7 +697,6 @@ describe('ApiGeneralInfoComponent', () => {
 
       // Expect fetch api and update
       expectApiGetRequest(api);
-      expectApiVerifyDeployment(api, true);
 
       // Wait image to be covert to base64
       await new Promise((resolve) => setTimeout(resolve, 10));
@@ -730,6 +729,7 @@ describe('ApiGeneralInfoComponent', () => {
         { id: 'category1', name: 'Category 1', key: 'category1' },
         { id: 'category2', name: 'Category 2', key: 'category2' },
       ]);
+      expectApiProductsGetRequest(API_ID);
     });
 
     it('should not display allowInApiProduct toggle for V4 MESSAGE APIs', async () => {
@@ -746,6 +746,13 @@ describe('ApiGeneralInfoComponent', () => {
         MatSlideToggleHarness.with({ selector: '[formControlName="allowInApiProduct"]' }),
       );
       expect(allowInApiProductToggle.length).toEqual(0);
+
+      await fixture.whenStable();
+      const verifyRequests = httpTestingController.match({
+        url: `${CONSTANTS_TESTING.env.v2BaseURL}/apis/${API_ID}/deployments/_verify`,
+        method: 'GET',
+      });
+      verifyRequests.forEach((req) => req.flush({ ok: true }));
     });
 
     it('should enable allowInApiProduct toggle when API is not in a product', async () => {
@@ -808,7 +815,6 @@ describe('ApiGeneralInfoComponent', () => {
 
       // Expect fetch api and update
       expectApiGetRequest(api);
-      expectApiVerifyDeployment(api, true);
 
       await new Promise((resolve) => setTimeout(resolve, 10));
 
@@ -818,6 +824,11 @@ describe('ApiGeneralInfoComponent', () => {
       });
       expect(req.request.body.allowInApiProduct).toEqual(true);
       req.flush(api);
+
+      // final reload after save
+      expectApiGetRequest(api);
+      expectCategoriesGetRequest();
+      expectApiProductsGetRequest(API_ID);
     });
 
     it('should disable field when origin is kubernetes', async () => {
@@ -1105,7 +1116,7 @@ describe('ApiGeneralInfoComponent', () => {
       method: 'GET',
     });
     if (matchingRequests.length > 0) {
-      matchingRequests[0].flush(apiProducts);
+      matchingRequests[0].flush({ data: apiProducts });
       fixture.detectChanges();
     }
   }
