@@ -16,6 +16,7 @@
 package io.gravitee.definition.model.v4;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.gravitee.definition.model.Plugin;
 import io.gravitee.definition.model.ResponseTemplate;
@@ -88,11 +89,29 @@ public class Api extends AbstractApi {
 
     private ApiServices services;
 
-    /**
-     * Indicates whether this API is allowed to be used in API Products.
-     * Defaults to false.
-     */
+    @JsonIgnore
     private boolean allowInApiProduct = false;
+
+    /**
+     * Internal getter for boolean value (used by internal code).
+     * Returns the actual boolean value regardless of API type.
+     */
+    public boolean isAllowInApiProduct() {
+        return allowInApiProduct;
+    }
+
+    /**
+     * Custom getter that returns null for non-Proxy APIs to ensure the key is omitted from JSON.
+     * Jackson's @JsonInclude(NON_NULL) will skip serializing this field when null.
+     */
+    @JsonProperty("allowInApiProduct")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public Boolean getAllowInApiProduct() {
+        if (this.getType() == ApiType.PROXY) {
+            return allowInApiProduct;
+        }
+        return null;
+    }
 
     public Api(Api other) {
         super(other.id, other.name, other.type, other.apiVersion, other.definitionVersion, other.tags, other.properties, other.resources);
