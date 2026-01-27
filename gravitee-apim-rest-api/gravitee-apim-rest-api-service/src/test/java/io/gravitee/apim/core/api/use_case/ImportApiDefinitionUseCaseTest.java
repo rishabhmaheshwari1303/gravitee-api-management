@@ -619,6 +619,52 @@ class ImportApiDefinitionUseCaseTest {
             assertThat(apiCrudService.storage()).contains(expectedApi);
             verify(importDefinitionCreateDomainServiceTestInitializer.apiImportDomainService, times(1)).createMembers(members, API_ID);
         }
+
+        @Test
+        void should_force_allowInApiProduct_true_when_importing_existing_proxy_api_used_in_product() {
+            // Given
+            var importDefinition = anApiProxyImportDefinition();
+            final String customId = EXISTING_API_ID;
+            importDefinition.getApiExport().setId(customId);
+            importDefinition.getApiExport().setAllowInApiProduct(false);
+
+            // simulate that this API is already referenced by an API Product
+            apiProductQueryService.initWith(
+                List.of(
+                    io.gravitee.apim.core.api_product.model.ApiProduct.builder()
+                        .id("product-id")
+                        .environmentId(ENVIRONMENT_ID)
+                        .apiIds(Set.of(customId))
+                        .build()
+                )
+            );
+
+            // When
+            useCase.execute(new ImportApiDefinitionUseCase.Input(importDefinition, AUDIT_INFO));
+
+            // Then
+            var createdApi = apiCrudService.get(customId);
+            assertThat(createdApi.getApiDefinitionHttpV4().isAllowInApiProduct()).isTrue();
+        }
+
+        @Test
+        void should_keep_allowInApiProduct_false_when_importing_proxy_api_not_used_in_product() {
+            // Given
+            var importDefinition = anApiProxyImportDefinition();
+            final String customId = EXISTING_API_ID;
+            importDefinition.getApiExport().setId(customId);
+            importDefinition.getApiExport().setAllowInApiProduct(false);
+
+            // no API Product referencing this API
+            apiProductQueryService.initWith(List.of());
+
+            // When
+            useCase.execute(new ImportApiDefinitionUseCase.Input(importDefinition, AUDIT_INFO));
+
+            // Then
+            var createdApi = apiCrudService.get(customId);
+            assertThat(createdApi.getApiDefinitionHttpV4().isAllowInApiProduct()).isFalse();
+        }
     }
 
     @Nested
