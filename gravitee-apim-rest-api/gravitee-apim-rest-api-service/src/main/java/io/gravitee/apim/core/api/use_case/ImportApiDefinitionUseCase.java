@@ -23,7 +23,6 @@ import io.gravitee.apim.core.api.model.import_definition.ApiExport;
 import io.gravitee.apim.core.api.model.import_definition.ImportDefinition;
 import io.gravitee.apim.core.api_product.query_service.ApiProductQueryService;
 import io.gravitee.apim.core.audit.model.AuditInfo;
-import io.gravitee.apim.core.exception.ValidationDomainException;
 import io.gravitee.definition.model.DefinitionVersion;
 import io.gravitee.definition.model.v4.ApiType;
 import io.gravitee.rest.api.service.exceptions.ApiAlreadyExistsException;
@@ -55,7 +54,7 @@ public class ImportApiDefinitionUseCase {
     public Output execute(Input input) {
         ensureIsV4Api(input.importDefinition().getApiExport());
         ensureApiDoesNotExist(input);
-        validateAllowInApiProductForImport(input.importDefinition().getApiExport());
+        ensureAllowInApiProductForImport(input.importDefinition().getApiExport());
 
         var createdApi = importDefinitionCreateDomainService.create(input.auditInfo, input.importDefinition);
         return new Output(createdApi);
@@ -78,35 +77,28 @@ public class ImportApiDefinitionUseCase {
     }
 
     /**
-     * Validates that allowInApiProduct is not being disabled if the API is already in an API Product.
-     * This check is performed before the API is created/imported.
+     * Ensures that allowInApiProduct is set to true if the API is already in an API Product.
+     * This adjustment is performed before the API is imported to prevent conflicts.
      *
-     * @param apiExport the API export definition being imported
+     * @param apiExport the API export definition being imported (will be modified in place if needed)
      */
-    private void validateAllowInApiProductForImport(ApiExport apiExport) {
-        // Only validate for V4 Proxy APIs
+    private void ensureAllowInApiProductForImport(ApiExport apiExport) {
         if (apiExport.getType() != ApiType.PROXY) {
             return;
         }
 
-        // Identify the effective value of 'allowInApiProduct' from the imported definition.
-        // Default to false if null/missing, consistent with the constructor.
         boolean isAllowedInProduct = Boolean.TRUE.equals(apiExport.getAllowInApiProduct());
 
-        // Resolve the API ID. The import definition usually contains the ID.
         String targetApiId = apiExport.getId();
 
-        // Validation: If the user tries to set it to FALSE, check if it's already in a product.
-        // We use existsByApiId because if the API was deleted (and being re-imported),
-        // this will naturally return false, allowing the import.
-        // If the API exists and is linked, this returns true, blocking the invalid update.
         if (!isAllowedInProduct && targetApiId != null) {
             boolean isUsedInProduct = apiProductQueryService.existsByApiId(targetApiId);
             if (isUsedInProduct) {
-                throw new ValidationDomainException(
-                    "Cannot disable 'allowInApiProduct' because this API is already part of an API Product. " +
-                        "Remove the API from all API Products before disabling this setting."
+                log.debug(
+                    "API [{}] is already part of an API Product. Automatically setting 'allowInApiProduct' to true during import.",
+                    targetApiId
                 );
+                apiExport.setAllowInApiProduct(true);
             }
         }
     }

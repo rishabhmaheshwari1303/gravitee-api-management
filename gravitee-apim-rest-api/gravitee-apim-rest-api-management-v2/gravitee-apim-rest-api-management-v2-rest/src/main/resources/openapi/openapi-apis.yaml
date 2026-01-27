@@ -3356,7 +3356,7 @@ components:
                           $ref: "#/components/schemas/ApiServices"
                       allowInApiProduct:
                           type: boolean
-                          description: Indicates whether this API is allowed to be used in API Products. Only applicable for V4 HTTP Proxy APIs; omitted for Native, Message, Federated.
+                          description: Indicates whether the API can be included in API Products (V4 HTTP Proxy only).
                           default: false
 
         ApiFederated:
@@ -3791,7 +3791,7 @@ components:
                         type: string
                 allowInApiProduct:
                     type: boolean
-                    description: Indicates whether this API is allowed to be used in API Products.
+                    description: Indicates whether the API can be included in API Products (V4 HTTP Proxy only).
                     default: false
                 lifecycleState:
                     $ref: "#/components/schemas/ApiLifecycleState"
@@ -4018,7 +4018,7 @@ components:
                     type: string
                 allowInApiProduct:
                   type: boolean
-                  description: Filter by allowInApiProduct (V4 Proxy APIs only). When true, returns only APIs that can be added to API Products.
+                  description: Filters APIs that can be added to API Products. Applies to V4 Proxy APIs only.
         ApiType:
             type: string
             description: API's type.

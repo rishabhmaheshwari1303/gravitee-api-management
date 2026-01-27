@@ -392,7 +392,6 @@ public class ApiResource extends AbstractResource {
 
     private ApiEntity updateHttpApiV4(GenericApiEntity currentEntity, UpdateApiV4 updateApiV4) {
         UpdateApiEntity apiToUpdate = ApiMapper.INSTANCE.map(updateApiV4, currentEntity.getId());
-        // allowInApiProduct change validation is done in ValidateApiProductService (called from ApiValidationServiceImpl)
         // Force listeners if user is not the primary_owner or an administrator
         if (
             !hasPermission(

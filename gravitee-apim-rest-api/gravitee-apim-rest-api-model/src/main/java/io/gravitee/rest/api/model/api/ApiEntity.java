@@ -244,11 +244,6 @@ public class ApiEntity implements GenericApiEntity {
     )
     private Boolean allowInApiProduct;
 
-    /**
-     * Custom getter that returns null for non-V4-Proxy APIs to ensure the key is omitted from JSON.
-     * Jackson's @JsonInclude(NON_NULL) will skip serializing this field when null.
-     * This is the V2 ApiEntity class, so it will always return null (V2 APIs don't support allowInApiProduct).
-     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public Boolean getAllowInApiProduct() {
         // V2 ApiEntity: always return null since allowInApiProduct is only for V4 Proxy APIs
