@@ -26,7 +26,7 @@ public interface ApiProductQueryService {
     Set<ApiProduct> findByApiId(String apiId);
 
     /**
-     * Lightweight check for whether any API Product contains the given API.
+     * Check for whether any API Product contains the given API.
      * Prefer this over {@link #findByApiId(String)} when only existence is needed.
      */
     default boolean existsByApiId(String apiId) {

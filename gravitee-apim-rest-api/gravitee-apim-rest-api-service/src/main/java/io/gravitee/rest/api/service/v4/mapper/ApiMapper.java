@@ -129,7 +129,6 @@ public class ApiMapper {
                 apiEntity.setFlows(apiDefinition.getFlows());
 
                 apiEntity.setResponseTemplates(apiDefinition.getResponseTemplates());
-                // Only set allowInApiProduct for V4 Proxy APIs - the custom getter will return null for others
                 if (
                     apiDefinition.getType() == ApiType.PROXY &&
                     apiDefinition.getDefinitionVersion() == io.gravitee.definition.model.DefinitionVersion.V4
@@ -411,7 +410,6 @@ public class ApiMapper {
             apiDefinition.setFailover(newApiEntity.getFailover());
             apiDefinition.setFlowExecution(newApiEntity.getFlowExecution());
             apiDefinition.setFlows(newApiEntity.getFlows());
-            // Default allowInApiProduct to true for new V4 Proxy APIs
             if (
                 newApiEntity.getType() == ApiType.PROXY &&
                 newApiEntity.getDefinitionVersion() == io.gravitee.definition.model.DefinitionVersion.V4
@@ -499,15 +497,11 @@ public class ApiMapper {
             apiDefinition.setFlows(updateApiEntity.getFlows());
             apiDefinition.setResponseTemplates(updateApiEntity.getResponseTemplates());
             apiDefinition.setServices(updateApiEntity.getServices());
-            // Only set allowInApiProduct for V4 Proxy APIs - use the custom getter which returns null for others
             if (
                 updateApiEntity.getType() == ApiType.PROXY &&
                 updateApiEntity.getDefinitionVersion() == io.gravitee.definition.model.DefinitionVersion.V4
             ) {
-                Boolean allowInApiProduct = updateApiEntity.getAllowInApiProduct();
-                apiDefinition.setAllowInApiProduct(allowInApiProduct != null ? allowInApiProduct : false);
-            } else {
-                // Don't set it for non-V4-Proxy APIs (will default to false in definition model)
+                apiDefinition.setAllowInApiProduct(Boolean.TRUE.equals(updateApiEntity.getAllowInApiProduct()));
             }
 
             return objectMapper.writeValueAsString(apiDefinition);
@@ -588,15 +582,11 @@ public class ApiMapper {
             apiDefinition.setFlows(apiEntity.getFlows());
             apiDefinition.setResponseTemplates(apiEntity.getResponseTemplates());
             apiDefinition.setServices(apiEntity.getServices());
-            // Only set allowInApiProduct for V4 Proxy APIs - use the custom getter which returns null for others
             if (
                 apiEntity.getType() == ApiType.PROXY &&
                 apiEntity.getDefinitionVersion() == io.gravitee.definition.model.DefinitionVersion.V4
             ) {
-                Boolean allowInApiProduct = apiEntity.getAllowInApiProduct();
-                apiDefinition.setAllowInApiProduct(allowInApiProduct != null ? allowInApiProduct : false);
-            } else {
-                // Don't set it for non-V4-Proxy APIs (will default to false in definition model)
+                apiDefinition.setAllowInApiProduct(Boolean.TRUE.equals(apiEntity.getAllowInApiProduct()));
             }
 
             return objectMapper.writeValueAsString(apiDefinition);

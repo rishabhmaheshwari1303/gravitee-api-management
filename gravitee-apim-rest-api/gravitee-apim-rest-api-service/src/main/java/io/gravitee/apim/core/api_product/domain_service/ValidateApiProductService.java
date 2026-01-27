@@ -56,7 +56,7 @@ public class ValidateApiProductService {
      * (V4 Proxy with {@code allowInApiProduct} enabled). Uses a single bulk fetch and in-memory filter.
      *
      * @param environmentId the environment id
-     * @param apiIds        the API IDs to validate
+     * @param apiIds the API IDs to validate
      * @throws ApisNotLinkableException if any API is not linkable, containing the invalid IDs
      */
     public void validateApisAreLinkable(String environmentId, Set<String> apiIds) {
@@ -100,9 +100,9 @@ public class ValidateApiProductService {
      * Validates that {@code allowInApiProduct} is not being changed when the API is already part of an API Product.
      * Call this before updating an API (V4 Proxy only).
      *
-     * @param apiId                  the API id
-     * @param currentAllowInApiProduct the current value (from existing entity)
-     * @param updateAllowInApiProduct  the new value (from update payload); null means no change intended
+     * @param apiId the API id
+     * @param currentAllowInApiProduct the current value
+     * @param updateAllowInApiProduct the new value (from updated payload); null means no change intended
      * @throws ValidationDomainException if the API is in an API Product and the value would change
      */
     public void validateAllowInProductChange(String apiId, Boolean currentAllowInApiProduct, Boolean updateAllowInApiProduct) {
